@@ -1,0 +1,38 @@
+/* Estilos base sobre Bootstrap */
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Card */
+.card {
+  border-radius: 0.75rem;
+}
+
+/* Navbar admin-only links (se controlan también por JS) */
+.admin-only {
+  display: none;
+}
+
+/* Tablas */
+table thead th {
+  white-space: nowrap;
+}
+
+/* Vista imprimible de kardex (simple) */
+@media print {
+  #mainNavbar,
+  #viewLogin,
+  #viewDashboard,
+  #viewUsuarios,
+  #viewProductos,
+  #viewEntradas,
+  #viewSalidas,
+  #viewExistencias {
+    display: none !important;
+  }
+
+  #viewKardex {
+    display: block !important;
+  }
+}

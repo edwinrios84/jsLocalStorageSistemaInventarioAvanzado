@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Inventario</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <!-- CSS propio -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-primary" id="mainNavbar" style="display:none;">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Inventarios</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="viewDashboard">Inicio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="viewEntradas">Entradas</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="viewSalidas">Salidas / Ajustes</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="viewKardex">Kardex</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#" data-view="viewExistencias">Existencias</a>
+          </li>
+          <li class="nav-item admin-only">
+            <a class="nav-link" href="#" data-view="viewProductos">Productos</a>
+          </li>
+          <li class="nav-item admin-only">
+            <a class="nav-link" href="#" data-view="viewUsuarios">Usuarios</a>
+          </li>
+        </ul>
+        <span class="navbar-text me-3" id="currentUserInfo"></span>
+        <button class="btn btn-outline-light btn-sm" id="btnLogout">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-4">
+
+    <!-- LOGIN -->
+    <div id="viewLogin" class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Inicio de sesión</h5>
+      </div>
+      <div class="card-body">
+        <form id="formLogin" class="row g-3">
+          <div class="col-12">
+            <label for="loginUsername" class="form-label">Usuario</label>
+            <input type="text" id="loginUsername" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <label for="loginPassword" class="form-label">Contraseña</label>
+            <input type="password" id="loginPassword" class="form-control" required>
+          </div>
+          <div class="col-12 d-flex justify-content-end gap-2">
+            <button type="button" id="btnLoginCancel" class="btn btn-secondary">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Ingresar</button>
+          </div>
+        </form>
+        <div class="mt-3 small text-muted">
+          Demo: admin / admin123, empleado / emp123
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="viewDashboard" class="mt-4" style="display:none;">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h6 class="card-title">Productos</h6>
+              <p class="fs-4 mb-0" id="dashTotalProductos">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h6 class="card-title">Existencias</h6>
+              <p class="fs-4 mb-0" id="dashTotalExistencias">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <h6 class="card-title">Movimientos</h6>
+              <p class="fs-4 mb-0" id="dashTotalMovimientos">0</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USUARIOS (ADMIN) -->
+    <div id="viewUsuarios" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0">Gestión de usuarios</h5>
+        </div>
+        <div class="card-body">
+          <form id="formUsuario" class="row g-3">
+            <input type="hidden" id="usuarioId">
+            <div class="col-md-4">
+              <label for="usuarioUsername" class="form-label">Usuario</label>
+              <input type="text" id="usuarioUsername" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label for="usuarioPassword" class="form-label">Contraseña</label>
+              <input type="password" id="usuarioPassword" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label for="usuarioRol" class="form-label">Rol</label>
+              <select id="usuarioRol" class="form-select" required>
+                <option value="">Seleccione</option>
+                <option value="admin">Administrador</option>
+                <option value="empleado">Empleado</option>
+              </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button type="button" id="btnUsuarioNuevo" class="btn btn-secondary btn-sm">Nuevo</button>
+              <button type="submit" class="btn btn-success btn-sm">Guardar</button>
+            </div>
+          </form>
+
+          <hr>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="tablaUsuarios">
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCTOS (ADMIN) -->
+    <div id="viewProductos" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Gestión de productos</h5>
+          <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalCategorias">
+            Categorías
+          </button>
+        </div>
+        <div class="card-body">
+          <form id="formProducto" class="row g-3">
+            <input type="hidden" id="productoId">
+            <div class="col-md-3">
+              <label for="productoCodigo" class="form-label">Código</label>
+              <input type="text" id="productoCodigo" class="form-control" required>
+            </div>
+            <div class="col-md-5">
+              <label for="productoDescripcion" class="form-label">Descripción</label>
+              <input type="text" id="productoDescripcion" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label for="productoCategoriaId" class="form-label">Categoría</label>
+              <select id="productoCategoriaId" class="form-select" required></select>
+            </div>
+            <div class="col-md-3">
+              <label for="productoSaldo" class="form-label">Saldo</label>
+              <input type="number" id="productoSaldo" class="form-control" value="0" disabled>
+            </div>
+            <div class="col-md-3">
+              <label for="productoCostoUltimaCompra" class="form-label">Costo última compra</label>
+              <input type="number" id="productoCostoUltimaCompra" class="form-control" value="0" step="0.01" disabled>
+            </div>
+            <div class="col-md-3">
+              <label for="productoPrecioVenta" class="form-label">Precio venta</label>
+              <input type="number" id="productoPrecioVenta" class="form-control" value="0" step="0.01" required>
+            </div>
+            <div class="col-md-3">
+              <label for="productoStockMinimo" class="form-label">Stock mínimo</label>
+              <input type="number" id="productoStockMinimo" class="form-control" value="0" required>
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button type="button" id="btnProductoNuevo" class="btn btn-secondary btn-sm">Nuevo</button>
+              <button type="submit" class="btn btn-success btn-sm">Guardar</button>
+            </div>
+          </form>
+
+          <hr>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="tablaProductos">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Descripción</th>
+                  <th>Categoría</th>
+                  <th class="text-end">Saldo</th>
+                  <th class="text-end">Costo</th>
+                  <th class="text-end">Precio</th>
+                  <th class="text-end">Stock mín.</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CATEGORÍAS -->
+    <div class="modal fade" id="modalCategorias" tabindex="-1">
+      <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header bg-secondary text-white">
+            <h5 class="modal-title">Categorías</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <form id="formCategoria" class="row g-3">
+              <input type="hidden" id="categoriaId">
+              <div class="col-md-6">
+                <label for="categoriaNombre" class="form-label">Nombre</label>
+                <input type="text" id="categoriaNombre" class="form-control" required>
+              </div>
+              <div class="col-md-6 d-flex align-items-end justify-content-end gap-2">
+                <button type="button" id="btnCategoriaNueva" class="btn btn-secondary btn-sm">Nueva</button>
+                <button type="submit" class="btn btn-success btn-sm">Guardar</button>
+              </div>
+            </form>
+            <hr>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle" id="tablaCategorias">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th class="text-end">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ENTRADAS -->
+    <div id="viewEntradas" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Entradas de inventario</h5>
+        </div>
+        <div class="card-body">
+          <form id="formEntrada" class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">No. documento</label>
+              <input type="text" id="entradaNumero" class="form-control" disabled>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Fecha</label>
+              <input type="date" id="entradaFecha" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Producto (código o descripción)</label>
+              <input type="text" id="entradaProductoTexto" class="form-control" required>
+              <div class="small text-muted" id="entradaProductoDescripcion"></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Cantidad</label>
+              <input type="number" id="entradaCantidad" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Costo unitario</label>
+              <input type="number" id="entradaCostoUnitario" class="form-control" min="0" step="0.01" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Observación</label>
+              <input type="text" id="entradaObservacion" class="form-control">
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button type="reset" class="btn btn-secondary btn-sm">Cancelar</button>
+              <button type="submit" class="btn btn-success btn-sm">Registrar entrada</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- SALIDAS / AJUSTES -->
+    <div id="viewSalidas" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0">Salidas / Ajustes</h5>
+        </div>
+        <div class="card-body">
+          <form id="formSalida" class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label">No. documento</label>
+              <input type="text" id="salidaNumero" class="form-control" disabled>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Fecha</label>
+              <input type="date" id="salidaFecha" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Producto (código o descripción)</label>
+              <input type="text" id="salidaProductoTexto" class="form-control" required>
+              <div class="small text-muted" id="salidaProductoDescripcion"></div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Cantidad</label>
+              <input type="number" id="salidaCantidad" class="form-control" min="1" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Tipo</label>
+              <select id="salidaTipo" class="form-select" required>
+                <option value="">Seleccione</option>
+                <option value="venta">Venta</option>
+                <option value="perdida">Pérdida</option>
+                <option value="ajuste">Ajuste</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Observación</label>
+              <input type="text" id="salidaObservacion" class="form-control">
+            </div>
+            <div class="col-12 d-flex justify-content-end gap-2">
+              <button type="reset" class="btn btn-secondary btn-sm">Cancelar</button>
+              <button type="submit" class="btn btn-danger btn-sm">Registrar salida/ajuste</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- KARDEX -->
+    <div id="viewKardex" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Kardex de inventario</h5>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-light btn-sm" id="btnKardexImprimir">
+              <i class="bi bi-printer"></i> Imprimir
+            </button>
+            <button class="btn btn-outline-light btn-sm" id="btnKardexPdf">
+              <i class="bi bi-file-earmark-pdf"></i> PDF
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <form id="formKardexFiltro" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Código</label>
+              <input type="text" id="kardexCodigo" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Descripción</label>
+              <input type="text" id="kardexDescripcion" class="form-control">
+            </div>
+            <div class="col-md-4 d-flex align-items-end justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnKardexCerrar">Cerrar</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="btnKardexConsultar">Consultar</button>
+            </div>
+          </form>
+          <hr>
+          <div id="kardexResultadosContainer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXISTENCIAS -->
+    <div id="viewExistencias" class="mt-4" style="display:none;">
+      <div class="card shadow-sm">
+        <div class="card-header bg-warning">
+          <h5 class="mb-0">Consulta de existencias</h5>
+        </div>
+        <div class="card-body">
+          <form id="formExistencias" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Código</label>
+              <input type="text" id="existenciasCodigo" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Nombre / descripción</label>
+              <input type="text" id="existenciasDescripcion" class="form-control">
+            </div>
+            <div class="col-md-4 d-flex align-items-end justify-content-end gap-2">
+              <button type="reset" class="btn btn-secondary btn-sm">Limpiar</button>
+              <button type="submit" class="btn btn-warning btn-sm">Consultar</button>
+            </div>
+          </form>
+          <hr>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="tablaExistencias">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Descripción</th>
+                  <th>Categoría</th>
+                  <th class="text-end">Saldo</th>
+                  <th class="text-end">Stock mín.</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- jsPDF opcional para PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script> <!-- [web:9][web:12] -->
+  <!-- JS propio -->
+  <script src="js/app.js"></script>
+</body>
+</html>
